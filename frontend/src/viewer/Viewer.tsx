@@ -4,8 +4,11 @@
 import { ArrowLeft, ChevronDown, ChevronUp, Info, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
+import { monthStarts } from '../chat/months.ts'
 import { foldQuery } from '../chat/search.ts'
 import { formatDate } from '../chat/summary.ts'
+import { useListFollower } from '../chat/view/follower.ts'
+import { MonthScrubber } from '../chat/view/MonthScrubber.tsx'
 import type { ExportEntry } from '../export/document.ts'
 import { MARK } from '../export/formats.ts'
 import { useWide } from '../layout.ts'
@@ -126,6 +129,8 @@ export function Viewer({ data }: { data: ViewerData }) {
     }
     return result
   }, [doc])
+  const months = useMemo(() => monthStarts(rows.map((row) => (row.kind === 'date' ? row.at : undefined))), [rows])
+  const follower = useListFollower()
   const index = useMemo(() => rows.map((row) => (row.kind === 'entry' ? searchable(row.entry) : '')), [rows])
   const needle = foldQuery(query)
   const results = useMemo(
@@ -199,7 +204,7 @@ export function Viewer({ data }: { data: ViewerData }) {
           </header>
         )}
 
-        <div className="bg-wallpaper min-h-0 flex-1">
+        <div className="bg-wallpaper group/list relative min-h-0 flex-1">
           <Virtuoso
             ref={list}
             data={rows}
@@ -221,8 +226,11 @@ export function Viewer({ data }: { data: ViewerData }) {
               )
             }
             components={{ Footer: () => <p className="py-4 text-center text-[11px] text-muted">{MARK}</p> }}
-            className="h-full"
+            className={`h-full ${months.length > 1 ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : ''}`}
+            rangeChanged={follower.rangeChanged}
+            isScrolling={follower.isScrolling}
           />
+          <MonthScrubber months={months} total={rows.length} follower={follower} onScrub={(row) => list.current?.scrollToIndex({ index: row, align: 'start' })} />
         </div>
         {!wide && infoOpen && <InfoPanel data={data} onClose={() => setInfoOpen(false)} />}
       </div>

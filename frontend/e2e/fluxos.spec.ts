@@ -88,6 +88,47 @@ test('opens the print dialog for the printed PDF', async ({ page }) => {
   await expect(page.locator('#print-root')).toContainText('Hash SHA-256 da exportação')
 })
 
+/** A chat with Ana from November 2023 to February 2024, long enough to scroll through. */
+function monthsChat(): string {
+  const lines: string[] = []
+  for (const [month, year] of [[11, 2023], [12, 2023], [1, 2024], [2, 2024]]) {
+    const name = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(new Date(year, month - 1))
+    for (let day = 1; day <= 5; day++) {
+      for (let hour = 8; hour < 14; hour++) {
+        const date = `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year} ${hour}:00`
+        lines.push(`${date} - ${hour % 2 ? 'Lucas' : 'Ana Souza'}: Recado ${day} de ${name} de ${year}, ${hour}h`)
+      }
+    }
+  }
+  return lines.join('\n')
+}
+
+test('runs through the months with the scrubber', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .locator('input[type=file][multiple]')
+    .setInputFiles({ name: 'Conversa do WhatsApp com Ana Souza.txt', mimeType: 'text/plain', buffer: Buffer.from(monthsChat()) })
+  await page.getByRole('button', { name: 'Abrir conversa' }).click()
+  const scrubber = page.getByRole('slider', { name: 'Ir para um mês' })
+  await expect(scrubber).toHaveAttribute('aria-valuetext', 'novembro de 2023')
+
+  await scrubber.focus()
+  await scrubber.press('End')
+  await expect(scrubber).toHaveAttribute('aria-valuetext', 'fevereiro de 2024')
+  await expect(page.getByText('Recado 1 de fevereiro de 2024, 8h')).toBeVisible()
+
+  // Dragged back to the top, the handle shows the month it passes and the years along the track.
+  await page.getByText('Recado 1 de fevereiro de 2024, 8h').hover()
+  const handle = (await scrubber.boundingBox())!
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(handle.x + handle.width / 2, 0, { steps: 8 })
+  await expect(scrubber).toHaveAttribute('aria-valuetext', 'novembro de 2023')
+  await expect(page.getByText('2024', { exact: true })).toBeVisible()
+  await page.mouse.up()
+  await expect(page.getByText('Recado 1 de novembro de 2023, 8h')).toBeVisible()
+})
+
 test('shows the privacy page', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Privacidade' }).click()
