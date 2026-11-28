@@ -23,7 +23,7 @@ function searchable(entry: ExportEntry): string {
   return foldQuery([entry.text, entry.attachment?.label ?? '', entry.poll?.question ?? ''].join('\n'))
 }
 
-/** Over the chat on a narrow screen, closed with onClose; docked beside it when the screen fits both. */
+/** Over the chat's right side on a narrow screen, closed with onClose; docked beside it when the screen fits both. */
 function InfoPanel({ data, onClose }: { data: ViewerData; onClose?: () => void }) {
   const doc = data.document
   const byAuthor = new Map<string, number>()
@@ -43,7 +43,7 @@ function InfoPanel({ data, onClose }: { data: ViewerData; onClose?: () => void }
     <aside
       className={
         onClose
-          ? 'fixed inset-y-0 left-1/2 z-40 flex w-full max-w-[412px] -translate-x-1/2 flex-col bg-app shadow-xl'
+          ? 'absolute inset-y-0 right-0 z-40 flex w-full flex-col border-line bg-app shadow-xl @xl:w-[400px] @xl:border-l'
           : 'flex h-full w-[400px] shrink-0 flex-col border-r border-line bg-app'
       }
     >
@@ -143,8 +143,8 @@ export function Viewer({ data }: { data: ViewerData }) {
 
   return (
     <main className="flex h-dvh justify-center bg-app">
-      {/* The chat itself, always a phone's width: the whole screen only on a phone. */}
-      <div className="flex w-full max-w-[412px] min-w-0 flex-col border-line min-[26rem]:border-x">
+      {/* The chat itself: the whole screen on a phone, up to 812 px on a wider one. */}
+      <div className="@container relative flex w-full max-w-[812px] min-w-0 flex-col border-line min-[51rem]:border-x">
         {searching ? (
           <div className="flex h-14 shrink-0 items-center gap-1 bg-bar px-2">
             <button
@@ -224,9 +224,10 @@ export function Viewer({ data }: { data: ViewerData }) {
             className="h-full"
           />
         </div>
+        {!wide && infoOpen && <InfoPanel data={data} onClose={() => setInfoOpen(false)} />}
       </div>
 
-      {wide ? <InfoPanel data={data} /> : infoOpen && <InfoPanel data={data} onClose={() => setInfoOpen(false)} />}
+      {wide && <InfoPanel data={data} />}
       {image && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setImage(null)}>
           <img src={image} alt="" className="max-h-full max-w-full object-contain" />
