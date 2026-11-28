@@ -39,11 +39,13 @@ npm ci
 npm run dev
 ```
 
-**Stage** — o build de produção da cópia de trabalho, com os cabeçalhos de segurança do site, em http://localhost:4180 e em https://stgexportazap.negronnie.com.br ([roteiro](./docs/runbooks/implantacao.md#7-stage)):
+**Stage** — o build de produção da cópia de trabalho, com os cabeçalhos de segurança do site, em http://localhost:4280 e em https://stgexportazap.negronnie.com.br ([roteiro](./docs/runbooks/implantacao.md#7-stage)):
 ```bash
 cd frontend
 npm run stage
 ```
+
+A porta e o endereço do stage vêm do `frontend/.env`. Para trocá-los, copie o [`frontend/.env.example`](./frontend/.env.example) para `frontend/.env`; sem ele, valem os valores do exemplo.
 
 No IntelliJ, as duas estão em `.run/`: **Frontend - ExportaZap** e **Stage - ExportaZap**.
 
