@@ -2,7 +2,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type PreviewOptions } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // The security headers the site is served with (security-headers.conf), so the preview of the build,
@@ -13,12 +13,19 @@ const securityHeaders = Object.fromEntries(
   ),
 )
 
+// The stage (`npm run stage`, a preview in the `stage` mode): open to the network on STAGE_PORT, where
+// nginx-proxy-manager forwards STAGE_HOST (host.docker.internal). Both come from the environment or
+// from .env, and default to the values in .env.example.
+function stagePreview(mode: string): PreviewOptions {
+  const { STAGE_PORT = '4280', STAGE_HOST = 'stgexportazap.negronnie.com.br' } = loadEnv(mode, process.cwd(), 'STAGE_')
+  return { host: true, port: Number(STAGE_PORT), strictPort: true, allowedHosts: [STAGE_HOST], headers: securityHeaders }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Unit tests only; the end-to-end flows in e2e/ run with Playwright.
   test: { include: ['src/**/*.test.{ts,tsx}'] },
-  // The stage address: nginx-proxy-manager forwards it to `npm run stage` (host.docker.internal:4180).
-  preview: { allowedHosts: ['stgexportazap.negronnie.com.br'], headers: securityHeaders },
+  preview: mode === 'stage' ? stagePreview(mode) : { headers: securityHeaders },
   plugins: [
     // The PDF is rendered in a Web Worker, which has no `window` for the Fast Refresh runtime.
     react({ exclude: /src\/export\/pdf\// }),
@@ -59,4 +66,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))
