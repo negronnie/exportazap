@@ -1,13 +1,24 @@
 /// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// The security headers the site is served with (security-headers.conf), so the preview of the build,
+// the stage and the end-to-end tests run under the same policy as production.
+const securityHeaders = Object.fromEntries(
+  [...readFileSync(new URL('./security-headers.conf', import.meta.url), 'utf8').matchAll(/^add_header ([\w-]+) "([^"]*)"/gm)].map(
+    ([, name, value]) => [name, value],
+  ),
+)
 
 // https://vite.dev/config/
 export default defineConfig({
   // Unit tests only; the end-to-end flows in e2e/ run with Playwright.
   test: { include: ['src/**/*.test.{ts,tsx}'] },
+  // The stage address: nginx-proxy-manager forwards it to `npm run stage` (host.docker.internal:4180).
+  preview: { allowedHosts: ['stgexportazap.negronnie.com.br'], headers: securityHeaders },
   plugins: [
     // The PDF is rendered in a Web Worker, which has no `window` for the Fast Refresh runtime.
     react({ exclude: /src\/export\/pdf\// }),

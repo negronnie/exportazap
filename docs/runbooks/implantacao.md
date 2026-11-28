@@ -76,3 +76,15 @@ docker run -d --name exportazap -p 8080:80 --read-only --tmpfs /var/cache/nginx 
 ```
 
 E abrir `http://localhost:8080`.
+
+## 7. Stage
+
+O stage é o build de produção da cópia de trabalho, servido pela máquina de quem desenvolve em https://stgexportazap.negronnie.com.br, com os mesmos cabeçalhos de segurança do site. Serve para conferir uma mudança no celular, ou fora de casa, antes da release.
+
+1. Rode **Stage - ExportaZap** no IntelliJ (pasta `.run/`), ou `cd frontend && npm run stage`. O build fica em http://localhost:4180. Para ver outra mudança, reinicie: ele constrói de novo.
+2. A publicação foi configurada uma vez e já está no ar:
+   - No nginx-proxy-manager, o proxy host `stgexportazap.negronnie.com.br` aponta para `http` · `host.docker.internal` · `4180`, com *Block Common Exploits* e sem SSL.
+   - No Cloudflare, em *Networking → Tunnels → homelab → Routes*, o hostname `stgexportazap.negronnie.com.br` vai para o serviço `http://nginx-proxy:80`.
+   - O preview do Vite só aceita esse hostname (`preview.allowedHosts` em `frontend/vite.config.ts`).
+
+Com o stage parado, o endereço responde 502. Quem abriu o stage guarda o app no service worker, como no site; a versão nova chega na visita seguinte.

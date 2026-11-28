@@ -18,6 +18,7 @@ Roda hospedado, em https://exportazap.negronnie.com.br, e também pode ser hospe
 | `frontend/src/viewer/` | O visualizador só de leitura do pacote HTML, construído num arquivo único |
 | `fixtures/` | Exportações sintéticas para os testes (e as reais, só na máquina de quem desenvolve) |
 | `deploy/` | Compose da versão pública no homelab |
+| `.run/` | Configurações de execução do IntelliJ: o servidor de desenvolvimento e o stage |
 | `.github/workflows/` | CI, release com git-cliff e publicação das imagens no Docker Hub |
 | `docs/` | Decisões de arquitetura (ADRs) e roteiros |
 
@@ -25,7 +26,7 @@ Roda hospedado, em https://exportazap.negronnie.com.br, e também pode ser hospe
 
 - [CONTEXT.md](./CONTEXT.md) — glossário do domínio
 - [docs/adr](./docs/adr) — decisões de arquitetura
-- [docs/runbooks/implantacao.md](./docs/runbooks/implantacao.md) — versões, imagens e implantação no homelab
+- [docs/runbooks/implantacao.md](./docs/runbooks/implantacao.md) — versões, imagens, implantação no homelab e stage
 
 ## Desenvolvimento
 
@@ -37,6 +38,14 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+**Stage** — o build de produção da cópia de trabalho, com os cabeçalhos de segurança do site, em http://localhost:4180 e em https://stgexportazap.negronnie.com.br ([roteiro](./docs/runbooks/implantacao.md#7-stage)):
+```bash
+cd frontend
+npm run stage
+```
+
+No IntelliJ, as duas estão em `.run/`: **Frontend - ExportaZap** e **Stage - ExportaZap**.
 
 ### Testes
 

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "stage": "npm run build && vite preview --host --port 4180 --strictPort",
     "test": "vitest run",
     "predev": "node scripts/emoji.mjs && npm run build:viewer",
     "prebuild": "node scripts/emoji.mjs && npm run build:viewer",

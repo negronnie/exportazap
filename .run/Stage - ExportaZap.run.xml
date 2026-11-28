@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- Opens the staging environment: the production build of the working copy, with the site's security
+       headers, served here on http://localhost:4180 and outside on https://stgexportazap.negronnie.com.br.
+       Restarting it builds again. -->
+  <configuration default="false" name="Stage - ExportaZap" type="js.build_tools.npm">
+    <package-json value="$PROJECT_DIR$/frontend/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="stage" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
