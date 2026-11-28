@@ -4,6 +4,7 @@ import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import { participantColor } from '../chat/colors.ts'
 import { useEmojiMap, withEmoji } from '../chat/emoji/emoji.tsx'
 import type { LocalDateTime } from '../chat/model.ts'
+import { monthStarts } from '../chat/months.ts'
 import { inRange, isFull } from '../chat/range.ts'
 import { buildRows, rowEntry, type Row } from '../chat/rows.ts'
 import { useChat, useDisplayName, useRedactor } from '../chat/store.ts'
@@ -14,6 +15,8 @@ import { InfoPanel } from '../chat/view/InfoPanel.tsx'
 import { Lightbox } from '../chat/view/Lightbox.tsx'
 import { MessageBubble } from '../chat/view/MessageBubble.tsx'
 import { HeaderMenu } from '../chat/view/MessageMenu.tsx'
+import { MonthScrubber } from '../chat/view/MonthScrubber.tsx'
+import { useListFollower } from '../chat/view/follower.ts'
 import { RangeBar } from '../chat/view/RangeBar.tsx'
 import { RedactionBar } from '../chat/view/RedactionBar.tsx'
 import { SearchBar } from '../chat/view/SearchBar.tsx'
@@ -69,6 +72,8 @@ export function ChatScreen() {
     const { entries } = imported.parsed
     return buildRows(shownStart === null || shownEnd === null ? entries : entries.slice(shownStart, shownEnd + 1), self)
   }, [imported, self, shownStart, shownEnd])
+  const months = useMemo(() => monthStarts(rows.map((row) => (row.kind === 'date' ? row.day : undefined))), [rows])
+  const follower = useListFollower()
 
   // Jumps from the gallery, the search and the calendar land on the message and flash it. Each jump
   // scrolls once: rows rebuilt later must not pull the list back to an old jump.
@@ -205,15 +210,18 @@ export function ChatScreen() {
         {rangeOpen && <RangeBar onClose={() => setRangeOpen(false)} />}
         {redactionOpen && <RedactionBar onClose={() => setRedactionOpen(false)} />}
 
-        <div className="bg-wallpaper min-h-0 flex-1">
+        <div className="bg-wallpaper group/list relative min-h-0 flex-1">
           <Virtuoso
             ref={list}
             data={rows}
             computeItemKey={(_, row) => row.key}
             itemContent={(_, row) => renderRow(row)}
             components={{ Footer: () => <div className="h-3" /> }}
-            className="h-full"
+            className={`h-full ${months.length > 1 ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : ''}`}
+            rangeChanged={follower.rangeChanged}
+            isScrolling={follower.isScrolling}
           />
+          <MonthScrubber months={months} total={rows.length} follower={follower} onScrub={(row) => list.current?.scrollToIndex({ index: row, align: 'start' })} />
         </div>
         {!wide && infoOpen && <InfoPanel onClose={() => setInfoOpen(false)} />}
       </div>
