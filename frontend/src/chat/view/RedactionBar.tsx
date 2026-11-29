@@ -11,7 +11,7 @@ export function RedactionBar({ onClose }: { onClose(): void }) {
   const aliasCount = Object.keys(aliases).length
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-2.5 text-sm">
+    <div className="flex animate-drop-in flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-2.5 text-sm leaving:animate-drop-out">
       <span className="font-medium">Ocultação</span>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={maskNumbers} onChange={(event) => setMaskNumbers(event.target.checked)} />

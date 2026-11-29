@@ -41,13 +41,16 @@ export function ExportDialog({ available, onExport, onClose }: Props) {
   ].filter(Boolean)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center overflow-hidden bg-black/50 leaving:animate-fade-out md:items-center"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-title"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90dvh] w-full max-w-lg space-y-5 overflow-y-auto rounded-t-2xl bg-panel p-5 md:rounded-2xl"
+        className="max-h-[90dvh] w-full max-w-lg space-y-5 overflow-y-auto rounded-t-2xl bg-panel p-5 max-md:animate-sheet-in max-md:leaving:animate-sheet-out md:animate-pop-in md:rounded-2xl md:leaving:animate-pop-out"
       >
         <div className="flex items-center justify-between">
           <h2 id="export-title" className="text-lg font-medium">

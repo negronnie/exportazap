@@ -7,6 +7,7 @@ import { guessSelf } from '../import/guessSelf.ts'
 import { importExport, missingAttachments, type ImportedChat } from '../import/importExport.ts'
 import { parseExport } from '../import/parseExport.ts'
 import { SourceError, type SourceErrorCode } from '../import/readSource.ts'
+import { swapScreen } from '../motion.ts'
 import { releaseMedia } from './media.ts'
 import type { DateOrder } from './model.ts'
 import { fullRange, withEnd, withStart, type Range } from './range.ts'
@@ -91,13 +92,15 @@ export const useChat = create<ChatState>()((set, get) => {
       set({ stage: 'reading', ...blankChat })
       try {
         const imported = await importExport(files)
-        set({
-          stage: 'summary',
-          imported,
-          self: imported.self,
-          asksDateOrder: imported.parsed.dateOrderAmbiguous,
-          range: fullRange(imported.parsed.entries),
-        })
+        swapScreen(() =>
+          set({
+            stage: 'summary',
+            imported,
+            self: imported.self,
+            asksDateOrder: imported.parsed.dateOrderAmbiguous,
+            range: fullRange(imported.parsed.entries),
+          }),
+        )
       } catch (error) {
         set({ stage: 'idle', error: error instanceof SourceError ? error.code : 'unreadable' })
       }
@@ -124,11 +127,11 @@ export const useChat = create<ChatState>()((set, get) => {
     },
 
     backToSummary() {
-      if (get().imported) set({ stage: 'summary' })
+      if (get().imported) swapScreen(() => set({ stage: 'summary' }))
     },
 
     openChat() {
-      if (get().imported) set({ stage: 'chat' })
+      if (get().imported) swapScreen(() => set({ stage: 'chat' }))
     },
 
     setAlias(participant, alias) {
@@ -183,7 +186,7 @@ export const useChat = create<ChatState>()((set, get) => {
 
     async reset() {
       await release()
-      set({ stage: 'idle', ...blankChat })
+      swapScreen(() => set({ stage: 'idle', ...blankChat }))
     },
   }
 })

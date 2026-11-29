@@ -1,6 +1,7 @@
 import { ChevronDown, EllipsisVertical } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useDismiss } from './dismiss.ts'
+import { Presence } from './Presence.tsx'
 
 export interface MenuAction {
   label: string
@@ -9,7 +10,7 @@ export interface MenuAction {
 
 function MenuList({ actions, className, onPick }: { actions: MenuAction[]; className: string; onPick: () => void }) {
   return (
-    <ul role="menu" className={`absolute w-56 rounded-md bg-panel py-1.5 text-sm shadow-xl ${className}`}>
+    <ul role="menu" className={`absolute w-56 animate-pop-in rounded-md bg-panel py-1.5 text-sm shadow-xl leaving:animate-pop-out ${className}`}>
       {actions.map((action) => (
         <li key={action.label}>
           <button
@@ -50,7 +51,9 @@ export function MessageMenu({ actions, outgoing }: { actions: MenuAction[]; outg
       >
         <ChevronDown size={18} />
       </button>
-      {open && <MenuList actions={actions} className={`top-6 ${outgoing ? 'right-0' : 'left-0'}`} onPick={close} />}
+      <Presence show={open}>
+        <MenuList actions={actions} className={`top-6 ${outgoing ? 'right-0 origin-top-right' : 'left-0 origin-top-left'}`} onPick={close} />
+      </Presence>
     </div>
   )
 }
@@ -73,7 +76,9 @@ export function HeaderMenu({ actions }: { actions: MenuAction[] }) {
       >
         <EllipsisVertical size={20} />
       </button>
-      {open && <MenuList actions={actions} className="top-full right-0 z-30 mt-1" onPick={close} />}
+      <Presence show={open}>
+        <MenuList actions={actions} className="top-full right-0 z-30 mt-1 origin-top-right" onPick={close} />
+      </Presence>
     </div>
   )
 }

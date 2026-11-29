@@ -81,7 +81,7 @@ export function ImportScreen() {
           </>
         )}
         {error && (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="animate-fade-in text-danger">
             {ERRORS[error]}
           </p>
         )}

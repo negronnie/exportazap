@@ -36,7 +36,12 @@ export function DatePicker({ entries, onPick, onClose }: Props) {
   const position = months.indexOf(month)
 
   return (
-    <div ref={box} className="absolute top-full right-2 z-30 mt-1 w-72 rounded-xl bg-panel p-3 shadow-xl" role="dialog" aria-label="Ir para uma data">
+    <div
+      ref={box}
+      className="absolute top-full right-2 z-30 mt-1 w-72 origin-top-right animate-pop-in rounded-xl bg-panel p-3 shadow-xl leaving:animate-pop-out"
+      role="dialog"
+      aria-label="Ir para uma data"
+    >
       <div className="mb-2 flex items-center justify-between">
         <button type="button" onClick={() => setMonth(months[position - 1])} disabled={position <= 0} aria-label="Mês anterior" className="rounded-full p-1.5 hover:bg-chip disabled:opacity-30">
           <ChevronLeft size={18} />
