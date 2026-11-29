@@ -90,6 +90,108 @@
   --font-sans: 'Segoe UI', 'Helvetica Neue', Helvetica, 'Lucida Grande', Arial, Ubuntu, Cantarell, 'Fira Sans', sans-serif;
 }
 
+/* Entrances and exits. What opens plays an -in animation; while <Presence> keeps it on screen to
+   leave, the leaving: variant plays the -out one, which holds its end until the element goes.
+   --motion scales every duration: none at all when the person asked the system for less motion. */
+@custom-variant leaving (:where([data-leaving]) &);
+
+:root {
+  --motion: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+  }
+}
+
+@theme {
+  --animate-fade-in: fade-in calc(var(--motion) * 200ms) ease-out;
+  --animate-fade-out: fade-out calc(var(--motion) * 150ms) ease-in both;
+  --animate-pop-in: pop-in calc(var(--motion) * 150ms) ease-out;
+  --animate-pop-out: pop-out calc(var(--motion) * 100ms) ease-in both;
+  --animate-drop-in: drop-in calc(var(--motion) * 200ms) ease-out;
+  --animate-drop-out: drop-out calc(var(--motion) * 150ms) ease-in both;
+  --animate-rise-in: rise-in calc(var(--motion) * 200ms) ease-out;
+  --animate-rise-out: rise-out calc(var(--motion) * 150ms) ease-in both;
+  --animate-slide-in-right: slide-in-right calc(var(--motion) * 250ms) cubic-bezier(0.2, 0, 0, 1);
+  --animate-slide-out-right: slide-out-right calc(var(--motion) * 200ms) cubic-bezier(0.3, 0, 1, 1) both;
+  --animate-sheet-in: sheet-in calc(var(--motion) * 250ms) cubic-bezier(0.2, 0, 0, 1);
+  --animate-sheet-out: sheet-out calc(var(--motion) * 200ms) cubic-bezier(0.3, 0, 1, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Menus and popovers, from the corner they open at (set it with origin-*). */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  /* The bars under the header. */
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+  @keyframes drop-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+  /* The notices at the foot of the screen. */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes rise-out {
+    to {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  /* The info panel over the chat. */
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-out-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  /* Dialogs on a phone, from the bottom edge. */
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+}
+
 body {
   margin: 0;
   background: var(--app);

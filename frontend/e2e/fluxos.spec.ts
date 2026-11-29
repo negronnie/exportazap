@@ -129,6 +129,30 @@ test('runs through the months with the scrubber', async ({ page }) => {
   await expect(page.getByText('Recado 1 de novembro de 2023, 8h')).toBeVisible()
 })
 
+test('animates what opens and closes, unless the system asks for less motion', async ({ page }) => {
+  await openChat(page)
+  const dialog = page.locator('[aria-labelledby=export-title]')
+
+  // Ten times slower, the exit of the export dialog can be watched: still on screen, but out of reach.
+  const devtools = await page.context().newCDPSession(page)
+  await devtools.send('Animation.enable')
+  await devtools.send('Animation.setPlaybackRate', { playbackRate: 0.1 })
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click()
+  await expect(dialog).toHaveCSS('animation-name', 'pop-in')
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(dialog).toHaveCSS('animation-name', 'pop-out')
+  await expect(page.locator('[data-leaving][inert]')).toHaveCount(1)
+  await expect(page.getByRole('dialog', { name: 'Exportar conversa' })).toHaveCount(0)
+  await expect(dialog).toHaveCount(0)
+  await devtools.send('Animation.setPlaybackRate', { playbackRate: 1 })
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click()
+  await expect(dialog).toHaveCSS('animation-duration', '0s')
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(dialog).toHaveCount(0)
+})
+
 test('shows the privacy page', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Privacidade' }).click()

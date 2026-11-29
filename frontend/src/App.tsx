@@ -5,10 +5,13 @@ import { ImportScreen } from './screens/ImportScreen.tsx'
 import { SummaryScreen } from './screens/SummaryScreen.tsx'
 import { PrintView } from './export/print/PrintView.tsx'
 import { PrivacyScreen } from './screens/PrivacyScreen.tsx'
+import { swapScreen } from './motion.ts'
 
+// The privacy page comes and goes like the other screens.
 const onHashChange = (notify: () => void) => {
-  window.addEventListener('hashchange', notify)
-  return () => window.removeEventListener('hashchange', notify)
+  const swap = () => swapScreen(notify)
+  window.addEventListener('hashchange', swap)
+  return () => window.removeEventListener('hashchange', swap)
 }
 
 function App() {

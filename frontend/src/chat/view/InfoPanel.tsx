@@ -207,7 +207,7 @@ export function InfoPanel({ onClose }: { onClose?: () => void }) {
     <aside
       className={
         onClose
-          ? 'absolute inset-y-0 right-0 z-40 flex w-full flex-col border-line bg-app shadow-xl @xl:w-[400px] @xl:border-l'
+          ? 'absolute inset-y-0 right-0 z-40 flex w-full animate-slide-in-right flex-col border-line bg-app shadow-xl leaving:animate-slide-out-right @xl:w-[400px] @xl:border-l'
           : 'flex h-full w-[400px] shrink-0 flex-col border-r border-line bg-app'
       }
       aria-label={heading}
@@ -227,7 +227,7 @@ export function InfoPanel({ onClose }: { onClose?: () => void }) {
         <h2 className={`font-medium ${onClose || view.kind !== 'chat' ? '' : 'px-2'}`}>{heading}</h2>
       </header>
 
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pb-6">
+      <div key={view.kind} className="min-h-0 flex-1 animate-fade-in space-y-2 overflow-y-auto pb-6">
         {view.kind === 'participant' && <ParticipantView name={view.name} stats={stats.byAuthor.get(view.name)!} />}
         {view.kind === 'gallery' && <GalleryView tab={view.tab} onTab={(tab) => setView({ kind: 'gallery', tab })} onJump={jump} />}
         {view.kind === 'chat' && (

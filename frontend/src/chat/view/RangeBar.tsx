@@ -27,7 +27,7 @@ export function RangeBar({ onClose }: { onClose(): void }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-2.5 text-sm">
+    <div className="flex animate-drop-in flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-2.5 text-sm leaving:animate-drop-out">
       <span className="font-medium">Recorte</span>
       <label className="flex items-center gap-2">
         de

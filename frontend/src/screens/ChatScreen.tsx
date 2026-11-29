@@ -16,6 +16,7 @@ import { Lightbox } from '../chat/view/Lightbox.tsx'
 import { MessageBubble } from '../chat/view/MessageBubble.tsx'
 import { HeaderMenu } from '../chat/view/MessageMenu.tsx'
 import { MonthScrubber } from '../chat/view/MonthScrubber.tsx'
+import { Presence } from '../chat/view/Presence.tsx'
 import { useListFollower } from '../chat/view/follower.ts'
 import { RangeBar } from '../chat/view/RangeBar.tsx'
 import { RedactionBar } from '../chat/view/RedactionBar.tsx'
@@ -142,11 +143,11 @@ export function ChatScreen() {
   return (
     <main className="flex h-dvh justify-center bg-app">
       {/* The chat itself: the whole screen on a phone, up to 812 px on a wider one. */}
-      <div className="@container relative flex w-full max-w-[812px] min-w-0 flex-col border-line min-[51rem]:border-x">
+      <div className="@container relative flex w-full max-w-[812px] min-w-0 flex-col overflow-hidden border-line min-[51rem]:border-x">
         {searching ? (
           <SearchBar onQuery={setQuery} onClose={closeSearch} />
         ) : (
-          <header className="relative flex h-14 shrink-0 items-center gap-1 bg-bar px-2 @3xl:px-4">
+          <header className="relative flex h-14 shrink-0 items-center gap-1 bg-bar px-2 *:animate-fade-in @3xl:px-4">
             <button type="button" onClick={backToSummary} aria-label="Voltar ao resumo" className="rounded-full p-2 text-muted hover:bg-chip">
               <ArrowLeft size={20} />
             </button>
@@ -204,11 +205,17 @@ export function ChatScreen() {
                 { label: theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro', run: toggle },
               ]}
             />
-            {pickingDate && <DatePicker entries={imported.parsed.entries} onPick={jumpTo} onClose={() => setPickingDate(false)} />}
+            <Presence show={pickingDate}>
+              <DatePicker entries={imported.parsed.entries} onPick={jumpTo} onClose={() => setPickingDate(false)} />
+            </Presence>
           </header>
         )}
-        {rangeOpen && <RangeBar onClose={() => setRangeOpen(false)} />}
-        {redactionOpen && <RedactionBar onClose={() => setRedactionOpen(false)} />}
+        <Presence show={rangeOpen}>
+          <RangeBar onClose={() => setRangeOpen(false)} />
+        </Presence>
+        <Presence show={redactionOpen}>
+          <RedactionBar onClose={() => setRedactionOpen(false)} />
+        </Presence>
 
         <div className="bg-wallpaper group/list relative min-h-0 flex-1">
           <Virtuoso
@@ -223,11 +230,13 @@ export function ChatScreen() {
           />
           <MonthScrubber months={months} total={rows.length} follower={follower} onScrub={(row) => list.current?.scrollToIndex({ index: row, align: 'start' })} />
         </div>
-        {!wide && infoOpen && <InfoPanel onClose={() => setInfoOpen(false)} />}
+        <Presence show={!wide && infoOpen}>
+          <InfoPanel onClose={() => setInfoOpen(false)} />
+        </Presence>
       </div>
       {wide && <InfoPanel key={infoStart} />}
       <Lightbox />
-      {exportOpen && (
+      <Presence show={exportOpen}>
         <ExportDialog
           available={exporter.available}
           onExport={(choice) => {
@@ -236,12 +245,17 @@ export function ChatScreen() {
           }}
           onClose={() => setExportOpen(false)}
         />
-      )}
-      {exporter.status && (
-        <div role="status" className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-panel px-4 py-2 text-sm shadow-xl">
-          {exporter.status}
-        </div>
-      )}
+      </Presence>
+      <Presence show={exporter.status !== null}>
+        {exporter.status && (
+          <div
+            role="status"
+            className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 animate-rise-in rounded-full bg-panel px-4 py-2 text-sm shadow-xl leaving:animate-rise-out"
+          >
+            {exporter.status}
+          </div>
+        )}
+      </Presence>
     </main>
   )
 }

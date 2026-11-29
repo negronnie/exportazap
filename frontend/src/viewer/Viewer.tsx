@@ -9,6 +9,7 @@ import { foldQuery } from '../chat/search.ts'
 import { formatDate } from '../chat/summary.ts'
 import { useListFollower } from '../chat/view/follower.ts'
 import { MonthScrubber } from '../chat/view/MonthScrubber.tsx'
+import { Presence } from '../chat/view/Presence.tsx'
 import type { ExportEntry } from '../export/document.ts'
 import { MARK } from '../export/formats.ts'
 import { useWide } from '../layout.ts'
@@ -46,7 +47,7 @@ function InfoPanel({ data, onClose }: { data: ViewerData; onClose?: () => void }
     <aside
       className={
         onClose
-          ? 'absolute inset-y-0 right-0 z-40 flex w-full flex-col border-line bg-app shadow-xl @xl:w-[400px] @xl:border-l'
+          ? 'absolute inset-y-0 right-0 z-40 flex w-full animate-slide-in-right flex-col border-line bg-app shadow-xl leaving:animate-slide-out-right @xl:w-[400px] @xl:border-l'
           : 'flex h-full w-[400px] shrink-0 flex-col border-r border-line bg-app'
       }
     >
@@ -149,9 +150,9 @@ export function Viewer({ data }: { data: ViewerData }) {
   return (
     <main className="flex h-dvh justify-center bg-app">
       {/* The chat itself: the whole screen on a phone, up to 812 px on a wider one. */}
-      <div className="@container relative flex w-full max-w-[812px] min-w-0 flex-col border-line min-[51rem]:border-x">
+      <div className="@container relative flex w-full max-w-[812px] min-w-0 flex-col overflow-hidden border-line min-[51rem]:border-x">
         {searching ? (
-          <div className="flex h-14 shrink-0 items-center gap-1 bg-bar px-2">
+          <div className="flex h-14 shrink-0 items-center gap-1 bg-bar px-2 *:animate-fade-in">
             <button
               type="button"
               onClick={() => {
@@ -186,7 +187,7 @@ export function Viewer({ data }: { data: ViewerData }) {
             </button>
           </div>
         ) : (
-          <header className="flex h-14 shrink-0 items-center gap-2 bg-bar px-3">
+          <header className="flex h-14 shrink-0 items-center gap-2 bg-bar px-3 *:animate-fade-in">
             <button type="button" onClick={() => setInfoOpen(true)} disabled={wide} className="min-w-0 flex-1 text-left">
               <span className="block truncate font-medium">{doc.title}</span>
               <span className="block truncate text-xs text-muted">
@@ -232,15 +233,24 @@ export function Viewer({ data }: { data: ViewerData }) {
           />
           <MonthScrubber months={months} total={rows.length} follower={follower} onScrub={(row) => list.current?.scrollToIndex({ index: row, align: 'start' })} />
         </div>
-        {!wide && infoOpen && <InfoPanel data={data} onClose={() => setInfoOpen(false)} />}
+        <Presence show={!wide && infoOpen}>
+          <InfoPanel data={data} onClose={() => setInfoOpen(false)} />
+        </Presence>
       </div>
 
       {wide && <InfoPanel data={data} />}
-      {image && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setImage(null)}>
-          <img src={image} alt="" className="max-h-full max-w-full object-contain" />
-        </div>
-      )}
+      <Presence show={image !== null}>
+        {image && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-black/90 p-4 leaving:animate-fade-out"
+            onClick={() => setImage(null)}
+          >
+            <img src={image} alt="" className="max-h-full max-w-full animate-pop-in object-contain leaving:animate-pop-out" />
+          </div>
+        )}
+      </Presence>
     </main>
   )
 }
